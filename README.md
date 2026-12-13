@@ -18,7 +18,7 @@ The demo uses simulated data only: 100 features, four illustrative cell types an
 
 For the eight matched noisy compositions, increasing the sampling depth from 500 to 2,000 events reduced mean absolute error from 2.78 to 1.03 percentage points (about 63%). Exact mixtures serve as a sanity check, not independent validation.
 
-The figure and [per-cell-type MAE table](results/per_cell_type_mae.tsv) are outputs of the [verified R run](https://github.com/SoRooRRZ/scatac-deconvolution-demo/actions/runs/49105172556) (R 4.4.2, nnls 1.6).
+The figure and [per-cell-type MAE table](results/per_cell_type_mae.tsv) are outputs of the [verified R run](https://github.com/SoRooRRZ/scatac-deconvolution-demo/actions/runs/49124042674) (R 4.4.2, nnls 1.6).
 
 | Cell type | MAE (500 events) | MAE (2,000 events) |
 | --- | ---: | ---: |
@@ -29,22 +29,25 @@ The figure and [per-cell-type MAE table](results/per_cell_type_mae.tsv) are outp
 
 [Additional figures](results/README.md) show the synthetic signature, Pearson correlations between profiles, mixture compositions and error comparisons.
 
-## Run
+## Quick start
 
-From the repository root:
+Requirements: R (tested with 4.4.2) and the [nnls](https://cran.r-project.org/package=nnls) package (tested with 1.6). No other R packages are needed.
+
+Clone the repository and run these commands from its root:
 
 ```bash
+git clone https://github.com/SoRooRRZ/scatac-deconvolution-demo.git
+cd scatac-deconvolution-demo
 Rscript scripts/install_dependencies.R
+Rscript tests/test_demo.R
 Rscript scripts/run_demo.R
 ```
 
-To run the tests:
+The test script should print `All tests passed.` The benchmark writes five figures and five TSV files to `results/`.
 
-```bash
-Rscript tests/test_demo.R
-```
+All four input TSVs are included. No CATlas download, server access or RDS conversion is required. Python is optional and is only needed to regenerate the synthetic data (see [data documentation](data/README.md)).
 
-R 4.4.2 and nnls 1.6 were used in the verified run. The input TSV files are included; Python is only needed to regenerate them.
+The installer uses CRAN rather than a version lock. The actual R and nnls versions are recorded in `results/run_metadata.tsv`. The [GitHub Actions workflow](.github/workflows/demo.yml) uses R 4.4.2.
 
 ## Method
 
@@ -53,7 +56,7 @@ R 4.4.2 and nnls 1.6 were used in the verified run. The input TSV files are incl
 3. Fit each mixture using NNLS: minimize the squared error between the observed and predicted signal with nonnegative coefficients.
 4. Divide the fitted coefficients by their sum and compare them with the known fractions.
 
-The estimated values are signal fractions among the four modeled profiles, not absolute cell fractions. The fit itself does not impose a sum-to-one constraint.
+The estimated values are signal fractions among the four modeled profiles, not absolute cell fractions. The fit itself does not impose a sum-to-one constraint. A fit with a zero coefficient sum or invalid input is rejected rather than reported as a valid mixture.
 
 ## Files
 
@@ -65,8 +68,14 @@ The estimated values are signal fractions among the four modeled profiles, not a
 - `scripts/generate_synthetic_inputs.py`: regenerate the inputs (seed 20261213).
 - `tests/`: tests for exact mixtures, feature alignment and invalid inputs.
 
-See [data/README.md](data/README.md) for the simulation details. Output tables and the plot are written to [results/](results/).
+See [data/README.md](data/README.md) for the simulation details. See the [results guide](results/README.md) for output definitions and figures.
 
 ## Limitations
 
 The mixtures were generated from the same reference used to fit them. This experiment examines sampling noise, not independent donor variation. It does not test actual CATlas measurements, unknown cell types or clinical cfDNA samples.
+
+## References and license
+
+The solver uses the Lawson–Hanson algorithm through the R package [nnls](https://doi.org/10.32614/CRAN.package.nnls), by Katharine M. Mullen and Ivo H. M. van Stokkum. Its license is GPL (>= 2); the package is installed separately from CRAN, not bundled here.
+
+This repository is public for research portfolio review. A separate reuse license for the demo has not yet been selected.

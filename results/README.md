@@ -29,3 +29,15 @@ Mean absolute error is reported in percentage points. The average error was lowe
 ## Reproduce
 
 Run `Rscript scripts/run_demo.R` from the repository root to generate all five figures, predictions, coefficients, fit diagnostics and the MAE table.
+
+### Output tables
+
+| File | Contents |
+| --- | --- |
+| `panel_signal_fractions.tsv` | Estimated normalized fractions, one row per mixture |
+| `nnls_coefficients.tsv` | Raw nonnegative coefficients before normalization |
+| `sample_fit_qc.tsv` | Event count, coefficient sum and fit RMSE before and after coefficient normalization |
+| `per_cell_type_mae.tsv` | Mean absolute error by scenario and cell type, in fraction units (multiply by 100 for percentage points) |
+| `run_metadata.tsv` | Reference rank, condition number, R and nnls versions |
+
+Only the five selected figures and MAE table are tracked as example results. The remaining tables are generated on execution and included in the CI artifact.
