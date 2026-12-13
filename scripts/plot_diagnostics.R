@@ -3,7 +3,7 @@ type_labels <- gsub("_", " ", types)
 
 # Plot the normalized reference used by NNLS.
 png("results/signature_heatmap.png", width = 1050, height = 1100, res = 150)
-par(mar = c(7, 5, 3, 7))
+par(mar = c(6, 6, 3, 7))
 n <- nrow(profiles)
 palette <- hcl.colors(60, "YlGnBu")
 image(seq_along(types), seq_len(n), t(profiles[n:1, ] * 100),
@@ -12,7 +12,6 @@ image(seq_along(types), seq_len(n), t(profiles[n:1, ] * 100),
 axis(1, at = seq_along(types), labels = type_labels, las = 2)
 axis(2, at = c(88, 63, 38, 13), labels = type_labels, las = 2, cex.axis = 0.8)
 abline(h = c(25.5, 50.5, 75.5), col = "white", lwd = 1.5)
-mtext("Enriched feature block", side = 2, line = 3.5)
 box()
 legend("topright", inset = c(-0.27, 0), xpd = TRUE, bty = "n",
        legend = sprintf("%.2f%%", seq(min(profiles), max(profiles), length.out = 5) * 100),
@@ -45,7 +44,8 @@ high <- high[order(samples[high])]
 stopifnot(isTRUE(all.equal(actual[low, ], actual[high, ], check.attributes = FALSE)))
 
 png("results/mixture_composition.png", width = 1500, height = 1200, res = 150)
-par(mfrow = c(3, 1), mar = c(2.7, 5, 2.5, 1), oma = c(2, 0, 0, 0))
+layout(matrix(1:4, ncol = 1), heights = c(3, 3, 3, 0.7))
+par(mar = c(2.5, 5, 2.5, 1))
 barplot(t(actual[low, ]) * 100, col = colors, border = NA,
         ylim = c(0, 100), names.arg = 1:8, main = "Ground truth",
         ylab = "Signal (%)")
@@ -54,9 +54,10 @@ barplot(t(predicted[low, ]) * 100, col = colors, border = NA,
         ylab = "Signal (%)")
 barplot(t(predicted[high, ]) * 100, col = colors, border = NA,
         ylim = c(0, 100), names.arg = 1:8, main = "NNLS: 2,000 events",
-        ylab = "Signal (%)", xlab = "Mixture")
-par(xpd = NA)
-legend("bottom", inset = c(0, -0.58), legend = type_labels,
+        ylab = "Signal (%)")
+par(mar = c(0, 5, 0, 1))
+plot.new()
+legend("center", legend = type_labels,
        fill = colors, border = NA, horiz = TRUE, bty = "n")
 dev.off()
 
