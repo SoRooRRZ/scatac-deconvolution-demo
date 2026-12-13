@@ -14,7 +14,14 @@ The demo uses simulated data only: 100 features, four illustrative cell types an
 
 With the same reference and eight matched compositions, the mean error was lower at 2,000 events than at 500. The exact mixtures are a sanity check.
 
-These values come from the [first successful R benchmark](https://github.com/SoRooRRZ/scatac-deconvolution-demo/actions/runs/49099680793), before simplifying the scripts. Its artifact contains the scatter plot and per-cell-type errors. The revised scripts use the same inputs and model.
+The [R benchmark and tests](https://github.com/SoRooRRZ/scatac-deconvolution-demo/actions/runs/49105172556) passed. Download the run's artifact for the scatter plot, predictions and fit diagnostics.
+
+| Cell type | MAE (500 events) | MAE (2,000 events) |
+| --- | ---: | ---: |
+| B cell | 0.03247 | 0.01087 |
+| T cell | 0.03013 | 0.01296 |
+| Monocyte | 0.01812 | 0.01195 |
+| Endothelial | 0.03038 | 0.00526 |
 
 ## Run
 
@@ -31,7 +38,7 @@ To run the tests:
 Rscript tests/test_demo.R
 ```
 
-R 4.4.2 and nnls 1.6 were used in the initial run. The input TSV files are included; Python is only needed to regenerate them.
+R 4.4.2 and nnls 1.6 were used in the verified run. The input TSV files are included; Python is only needed to regenerate them.
 
 ## Method
 
