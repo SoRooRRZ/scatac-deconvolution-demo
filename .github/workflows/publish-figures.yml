@@ -1,0 +1,37 @@
+name: Save benchmark figures
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-figures.yml']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: synthetic-nnls-results
+          run-id: 49124042674
+          github-token: ${{ github.token }}
+          path: /tmp/verified-nnls
+      - name: Save verified figures
+        run: |
+          cd /tmp/verified-nnls
+          sha256sum -c <<'EOF'
+          587ff7c8966f2f19f24a24fae0b0c95d70f83c504180fc6c32ef91b98c48f785  signature_heatmap.png
+          57fb1e9b0095e838a555ecf952ab0a33483d910ce9b6864387f34281bfa8ced9  profile_correlation.png
+          fe6120ace48bd8b191e5ad7485f4083cebdbb44fa9f6e0046143441a078490e6  mixture_composition.png
+          79d024a93a30f8fc196a6c83ee30f9bc238e6e1742c17db16046f5552cf1ba7b  mae_comparison.png
+          EOF
+          cd "$GITHUB_WORKSPACE"
+          for name in signature_heatmap profile_correlation mixture_composition mae_comparison; do
+            cp "/tmp/verified-nnls/$name.png" results/
+          done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add results/*.png
+          git commit -m "Save verified reference and benchmark figures"
+          git push origin main
