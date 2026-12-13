@@ -1,0 +1,13 @@
+scenario	cell_type	MAE	n_mixtures
+Clean	B_cell	3.46944695195361e-17	4
+Clean	T_cell	7.23497396446884e-17	4
+Clean	Monocyte	6.9547837800181e-17	4
+Clean	Endothelial	7.09600982934876e-17	4
+Noisy: 500 events	B_cell	0.0324724897122727	8
+Noisy: 500 events	T_cell	0.0301284427121756	8
+Noisy: 500 events	Monocyte	0.0181158533152026	8
+Noisy: 500 events	Endothelial	0.0303820845999104	8
+Noisy: 2000 events	B_cell	0.0108735052156668	8
+Noisy: 2000 events	T_cell	0.0129593979449734	8
+Noisy: 2000 events	Monocyte	0.0119468813921746	8
+Noisy: 2000 events	Endothelial	0.00525915465798145	8
