@@ -27,6 +27,8 @@ The figure and [per-cell-type MAE table](results/per_cell_type_mae.tsv) are outp
 | Monocyte | 0.01812 | 0.01195 |
 | Endothelial | 0.03038 | 0.00526 |
 
+[Additional figures](results/README.md) show the synthetic signature, Pearson correlations between profiles, mixture compositions and error comparisons.
+
 ## Run
 
 From the repository root:
@@ -59,6 +61,7 @@ The estimated values are signal fractions among the four modeled profiles, not a
 - `scripts/nnls.R`: input checks, normalization and NNLS.
 - `scripts/run_demo.R`: evaluation and result tables.
 - `scripts/plot_results.R`: true-versus-estimated scatter plot.
+- `scripts/plot_diagnostics.R`: reference and benchmark plots.
 - `scripts/generate_synthetic_inputs.py`: regenerate the inputs (seed 20261213).
 - `tests/`: tests for exact mixtures, feature alignment and invalid inputs.
 
