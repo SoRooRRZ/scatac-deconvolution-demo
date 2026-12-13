@@ -80,5 +80,6 @@ fit_panel <- function(reference, counts) {
   )
 
   list(fractions = fractions, coefficients = coefficients, qc = qc,
-       rank = rank, condition = kappa(profiles, exact = TRUE))
+       rank = rank, condition = kappa(profiles, exact = TRUE),
+       profiles = profiles)
 }

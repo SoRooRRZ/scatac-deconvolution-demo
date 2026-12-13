@@ -56,3 +56,5 @@ metadata <- data.frame(
 write_tsv(metadata, "run_metadata.tsv")
 
 source("scripts/plot_results.R")
+
+source("scripts/plot_diagnostics.R")
