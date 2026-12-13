@@ -6,15 +6,19 @@ The demo uses simulated data only: 100 features, four illustrative cell types an
 
 ## Results
 
+![True versus estimated signal fractions for exact and noisy synthetic mixtures](results/true_vs_estimated.png)
+
+*True and NNLS-estimated signal fractions for each cell type in the three simulation scenarios. The dashed line indicates perfect agreement.*
+
 | Scenario | Mixtures | Mean absolute error |
 | --- | ---: | ---: |
 | Exact counts | 4 | < 0.000001 |
 | 500 events | 8 | 0.02777 |
 | 2,000 events | 8 | 0.01026 |
 
-With the same reference and eight matched compositions, the mean error was lower at 2,000 events than at 500. The exact mixtures are a sanity check.
+For the eight matched noisy compositions, increasing the sampling depth from 500 to 2,000 events reduced mean absolute error from 2.78 to 1.03 percentage points (about 63%). Exact mixtures serve as a sanity check, not independent validation.
 
-The [R benchmark and tests](https://github.com/SoRooRRZ/scatac-deconvolution-demo/actions/runs/49105172556) passed. Download the run's artifact for the scatter plot, predictions and fit diagnostics.
+The figure and [per-cell-type MAE table](results/per_cell_type_mae.tsv) are outputs of the [verified R run](https://github.com/SoRooRRZ/scatac-deconvolution-demo/actions/runs/49105172556) (R 4.4.2, nnls 1.6).
 
 | Cell type | MAE (500 events) | MAE (2,000 events) |
 | --- | ---: | ---: |
