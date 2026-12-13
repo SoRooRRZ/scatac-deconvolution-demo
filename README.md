@@ -1,50 +1,58 @@
-# Synthetic scATAC-inspired deconvolution with NNLS
+# NNLS deconvolution of synthetic accessibility profiles
 
-A small, self-contained computational biology demo exploring the recovery of known signal fractions from mixtures of chromatin-accessibility profiles. It uses synthetic data to illustrate a reference-based NNLS workflow motivated by MSc research on cfDNA deconvolution. No patient data, actual CATlas measurements or unpublished thesis results are included.
+This project explores how well non-negative least squares (NNLS) recovers known mixture fractions from a reference of chromatin-accessibility profiles. It is related to my MSc research on scATAC-seq-based cfDNA deconvolution.
 
-## Quick start
+The demo uses simulated data only: 100 features, four illustrative cell types and 20 mixtures.
 
-From the repository root, with R installed:
+## Results
 
-```sh
+| Scenario | Mixtures | Mean absolute error |
+| --- | ---: | ---: |
+| Exact counts | 4 | < 0.000001 |
+| 500 events | 8 | 0.02777 |
+| 2,000 events | 8 | 0.01026 |
+
+With the same reference and eight matched compositions, the mean error was lower at 2,000 events than at 500. The exact mixtures are a sanity check.
+
+These values come from the [first successful R benchmark](https://github.com/SoRooRRZ/scatac-deconvolution-demo/actions/runs/49099680793), before simplifying the scripts. Its artifact contains the scatter plot and per-cell-type errors. The revised scripts use the same inputs and model.
+
+## Run
+
+From the repository root:
+
+```bash
 Rscript scripts/install_dependencies.R
-Rscript tests/test_demo.R
 Rscript scripts/run_demo.R
 ```
 
-The committed input TSVs are sufficient to run the demo. Optional regeneration uses `python scripts/generate_synthetic_inputs.py` (Python standard library; seed `20261213`). The demo generates its RDS input automatically. The single non-base R dependency is `nnls`; the actual package and R versions are recorded in `results/run_metadata.tsv`.
+To run the tests:
+
+```bash
+Rscript tests/test_demo.R
+```
+
+R 4.4.2 and nnls 1.6 were used in the initial run. The input TSV files are included; Python is only needed to regenerate them.
 
 ## Method
 
-The reference contains 100 simulated nonoverlapping genomic-style features and four illustrative cell-type profiles. For reference matrix A and feature widths w, each column of the width-adjusted matrix is normalized to sum to one, giving P. For each mixture, its integer counts are matched to reference rows by feature ID and normalized to obtain y. The model solves
+1. Match the mixture and reference rows by feature ID.
+2. Multiply accessibility by interval width, then normalize the reference and count columns to sum to one.
+3. Fit each mixture using NNLS: minimize the squared error between the observed and predicted signal with nonnegative coefficients.
+4. Divide the fitted coefficients by their sum and compare them with the known fractions.
 
-`minimize ||P b - y||² subject to b >= 0`.
+The estimated values are signal fractions among the four modeled profiles, not absolute cell fractions. The fit itself does not impose a sum-to-one constraint.
 
-The fitted coefficients b are divided by their positive sum to obtain selected-panel signal fractions. A zero or invalid solution is rejected. This is post-fit normalization, not a sum-to-one constraint in the optimization. Reference rank and condition number are reported with residual diagnostics.
+## Files
 
-## Synthetic benchmark design
+- `data/`: synthetic reference, mixture counts, true fractions and scenario labels.
+- `scripts/nnls.R`: input checks, normalization and NNLS.
+- `scripts/run_demo.R`: evaluation and result tables.
+- `scripts/plot_results.R`: true-versus-estimated scatter plot.
+- `scripts/generate_synthetic_inputs.py`: regenerate the inputs (seed 20261213).
+- `tests/`: tests for exact mixtures, feature alignment and invalid inputs.
 
-| Scenario | Mixtures | Events per mixture |
-| --- | ---: | ---: |
-| Exact smoke test | 4 | 20,000 |
-| Multinomial sampling | 8 | 500 |
-| Multinomial sampling | 8 | 2,000 |
-
-The two noisy scenarios use identical ground-truth compositions at different sampling depths. The four exact mixtures are implementation sanity checks, not independent validation. See [data documentation](data/README.md) for matrix orientations, simulation details and the random seed.
-
-## Outputs and status
-
-Running the R workflow creates `results/true_vs_estimated.png`, `results/per_cell_type_mae.tsv`, estimated fractions, raw coefficients and fit diagnostics. The included tests check recovery of exact mixtures, feature-order invariance, invalid inputs and repeatability. A GitHub Actions workflow is provided to execute the tests and benchmark in a fresh R environment.
-
-**Initial release candidate:** the synthetic inputs have been generated and inspected; execution of this standalone R workflow and its tests has not yet been verified. Numerical results and the figure will be reported only after successful execution.
+See [data/README.md](data/README.md) for the simulation details. Output tables and the plot are written to [results/](results/).
 
 ## Limitations
 
-- The simulated features and cell-type labels are illustrative, not empirical accessibility profiles.
-- Mixtures are generated from the same reference used for fitting; only sampling variability is examined.
-- The target is a fraction of signal conditional on the selected panel and modeled profiles, not an absolute biological cell or cfDNA fraction.
-- Independent-donor generalization, unknown cell types and clinical accuracy are not evaluated.
-
-## Context
-
-The workflow is a standalone implementation of a reference-based NNLS baseline, developed as a portfolio demonstration of an approach used in ongoing MSc biotechnology research. It is not a release of the original thesis pipeline.
+The mixtures were generated from the same reference used to fit them. This experiment examines sampling noise, not independent donor variation. It does not test actual CATlas measurements, unknown cell types or clinical cfDNA samples.

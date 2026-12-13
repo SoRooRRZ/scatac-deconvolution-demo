@@ -1,3 +1,5 @@
-# Generated results
+# Results
 
-Run `Rscript scripts/run_demo.R` from the repository root to generate the benchmark outputs, including the true-versus-estimated scatter plot and per-cell-type MAE table. No benchmark output is claimed until the R run has passed the smoke tests. The GitHub Actions workflow is configured to upload generated results as a run artifact.
+Run `Rscript scripts/run_demo.R` from the repository root.
+
+The script writes predicted fractions, raw NNLS coefficients, fit diagnostics, per-cell-type MAE, run metadata and a true-versus-estimated scatter plot. GitHub Actions also saves these files as an artifact.
